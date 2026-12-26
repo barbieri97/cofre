@@ -1,296 +1,205 @@
 /* ============================================================
-   Tema Cofre — Paleta Dark Premium
+   Tema do Cofre: claro por padrão, escuro conforme o sistema.
+   Componentes usam sempre var(--cofre-*); os --ion-* derivam daqui.
    ============================================================ */
 
-/* A fonte precisa vir antes de qualquer regra: um @import depois
-   delas é ignorado pelo navegador. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
-  /* ── Cores de Marca ───────────────────────────────────── */
-  --ion-color-primary: #8B5CF6;
-  --ion-color-primary-rgb: 139, 92, 246;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #7a51d8;
-  --ion-color-primary-tint: #976cf7;
+  color-scheme: light dark;
 
-  --ion-color-secondary: #6366F1;
-  --ion-color-secondary-rgb: 99, 102, 241;
-  --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #575ad4;
-  --ion-color-secondary-tint: #7375f3;
+  /* Superfícies e linhas */
+  --cofre-bg: #FAFAF8;
+  --cofre-surface: #FFFFFF;
+  --cofre-fill: #EFEFEC;
+  --cofre-border: #E4E4E0;
 
-  --ion-color-tertiary: #F59E0B;
-  --ion-color-tertiary-rgb: 245, 158, 11;
-  --ion-color-tertiary-contrast: #000000;
-  --ion-color-tertiary-shade: #d88b0a;
-  --ion-color-tertiary-tint: #f6a823;
+  /* Texto */
+  --cofre-text: #1B1C1F;
+  --cofre-text-muted: #62656C;
 
-  --ion-color-success: #10B981;
-  --ion-color-success-rgb: 16, 185, 129;
-  --ion-color-success-contrast: #ffffff;
-  --ion-color-success-shade: #0ea371;
-  --ion-color-success-tint: #28c090;
-
-  --ion-color-warning: #F59E0B;
-  --ion-color-warning-rgb: 245, 158, 11;
-  --ion-color-warning-contrast: #000000;
-  --ion-color-warning-shade: #d88b0a;
-  --ion-color-warning-tint: #f6a823;
-
-  --ion-color-danger: #EF4444;
-  --ion-color-danger-rgb: 239, 68, 68;
-  --ion-color-danger-contrast: #ffffff;
-  --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #d23c3c;
-  --ion-color-danger-tint: #f15757;
-
-  --ion-color-medium: #6B7280;
-  --ion-color-medium-rgb: 107, 114, 128;
-  --ion-color-medium-contrast: #ffffff;
-  --ion-color-medium-shade: #5e6370;
-  --ion-color-medium-tint: #7a808d;
-
-  --ion-color-light: #1E2130;
-  --ion-color-light-rgb: 30, 33, 48;
-  --ion-color-light-contrast: #ffffff;
-  --ion-color-light-shade: #1a1d2a;
-  --ion-color-light-tint: #353748;
-
-  /* ── Cores de Fundo ───────────────────────────────────── */
-  --ion-background-color: #0D1117;
-  --ion-background-color-rgb: 13, 17, 23;
-
-  --ion-toolbar-background: #161B22;
-  --ion-tab-bar-background: #0D1117;
-  --ion-tab-bar-border-color: rgba(255, 255, 255, 0.06);
-  --ion-tab-bar-color: #4B5563;
-  --ion-tab-bar-color-selected: #8B5CF6;
-
-  --ion-item-background: transparent;
-  --ion-card-background: #161B22;
-
-  /* ── Tipografia ───────────────────────────────────────── */
-  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --ion-text-color: #F0F6FC;
-  --ion-text-color-rgb: 240, 246, 252;
-
-  /* ── Tokens do Cofre ──────────────────────────────────────
-     Fonte única de cor, tipografia e raio. Componentes usam
-     var(--cofre-*) em vez de valores soltos; o Figma espelha
-     estes nomes. */
-
-  /* Superfícies */
-  --cofre-bg: #0D1117;
-  --cofre-surface: #161B22;
-  --cofre-surface-2: #21262D;
-
-  /* Texto (do mais forte ao mais apagado) */
-  --cofre-text: #F0F6FC;
-  --cofre-text-soft: #D1D5DB;
-  --cofre-text-muted: #9CA3AF;
-  --cofre-text-subtle: #6B7280;
-  --cofre-text-faint: #4B5563;
-  --cofre-text-disabled: #374151;
-
-  /* Sobre fundos de destaque (hero, botão ativo) */
+  /* Ação, seleção e "este ano" nos gráficos */
+  --cofre-accent: #3F5BD9;
+  --cofre-accent-rgb: 63, 91, 217;
   --cofre-on-accent: #FFFFFF;
-  --cofre-on-accent-muted: rgba(255, 255, 255, 0.6);
-  --cofre-on-accent-subtle: rgba(255, 255, 255, 0.4);
+  /* Referência nos gráficos: previsto, anos anteriores */
+  --cofre-reference: #A9ACB3;
 
-  /* Bordas e sobreposições translúcidas */
-  --cofre-overlay: rgba(255, 255, 255, 0.04);
-  --cofre-border: rgba(255, 255, 255, 0.06);
-  --cofre-border-strong: rgba(255, 255, 255, 0.1);
-  --cofre-border-hover: rgba(255, 255, 255, 0.15);
+  /* Situação — sempre acompanhada de texto */
+  --cofre-good: #1E7A4C;
+  --cofre-warn: #8F5B00;
+  --cofre-bad: #BF342A;
+  --cofre-bad-rgb: 191, 52, 42;
+  --cofre-on-bad: #FFFFFF;
 
-  /* Destaque da marca (roxo) — ações, seleção, progresso */
-  --cofre-accent: #8B5CF6;
-  --cofre-accent-2: #6366F1;
-  --cofre-accent-light: #C4B5FD;
-
-  /* Semânticas: receita · despesa · poupança · informação */
-  --cofre-green: #10B981;
-  --cofre-green-2: #06D6A0;
-  --cofre-green-light: #6EE7B7;
-  --cofre-red: #EF4444;
-  --cofre-red-light: #FCA5A5;
-  --cofre-gold: #F59E0B;
-  --cofre-gold-light: #FCD34D;
-  --cofre-blue: #3B82F6;
-
-  /* Tintas translúcidas — mesma escala para toda cor:
-     -subtle (5%) fundo de card · -muted (12%) chip/realce · -border (25%) contorno */
-  --cofre-accent-subtle: rgba(139, 92, 246, 0.05);
-  --cofre-accent-muted: rgba(139, 92, 246, 0.12);
-  --cofre-accent-border: rgba(139, 92, 246, 0.25);
-  --cofre-green-subtle: rgba(16, 185, 129, 0.05);
-  --cofre-green-muted: rgba(16, 185, 129, 0.12);
-  --cofre-green-border: rgba(16, 185, 129, 0.25);
-  --cofre-red-subtle: rgba(239, 68, 68, 0.05);
-  --cofre-red-muted: rgba(239, 68, 68, 0.12);
-  --cofre-red-border: rgba(239, 68, 68, 0.25);
-  --cofre-gold-subtle: rgba(245, 158, 11, 0.05);
-  --cofre-gold-muted: rgba(245, 158, 11, 0.12);
-  --cofre-gold-border: rgba(245, 158, 11, 0.25);
-  --cofre-blue-subtle: rgba(59, 130, 246, 0.05);
-  --cofre-blue-muted: rgba(59, 130, 246, 0.12);
-  --cofre-blue-border: rgba(59, 130, 246, 0.25);
-
-  /* Gradientes */
-  --cofre-gradient-hero: linear-gradient(135deg, #1A0A3E 0%, #2D1060 50%, #1E3A5F 100%);
-  --cofre-gradient-accent: linear-gradient(90deg, #8B5CF6, #6366F1);
-  --cofre-gradient-green: linear-gradient(90deg, #10B981, #06D6A0);
-
-  /* Sombras */
-  --cofre-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --cofre-shadow-accent: 0 12px 40px rgba(139, 92, 246, 0.25);
-
-  /* Escala tipográfica (passos de 1px até 16px) */
-  --cofre-fs-3xs: 0.625rem;   /* 10px */
-  --cofre-fs-2xs: 0.6875rem;  /* 11px */
-  --cofre-fs-xs: 0.75rem;     /* 12px */
-  --cofre-fs-sm: 0.8125rem;   /* 13px */
-  --cofre-fs-md: 0.875rem;    /* 14px */
-  --cofre-fs-base: 1rem;      /* 16px */
-  --cofre-fs-lg: 1.125rem;    /* 18px */
-  --cofre-fs-xl: 1.375rem;    /* 22px */
-  --cofre-fs-2xl: 1.625rem;   /* 26px */
-  --cofre-fs-3xl: 2.25rem;    /* 36px */
-
-  /* Ícones e emojis decorativos */
-  --cofre-icon-md: 2.5rem;
-  --cofre-icon-lg: 3.5rem;
-  --cofre-icon-xl: 4rem;
+  /* Tipografia */
+  --cofre-fs-xs: 0.75rem;
+  --cofre-fs-sm: 0.8125rem;
+  --cofre-fs-md: 0.9375rem;
+  --cofre-fs-lg: 1.125rem;
+  --cofre-fs-xl: 2.125rem;
+  --cofre-icon-lg: 2.5rem;
 
   /* Raios */
-  --cofre-radius-xs: 4px;
   --cofre-radius-sm: 8px;
   --cofre-radius-md: 12px;
-  --cofre-radius-lg: 14px;
-  --cofre-radius-xl: 20px;
   --cofre-radius-full: 999px;
 }
 
-/* ── Correções globais ───────────────────────────────────── */
-* {
-  box-sizing: border-box;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cofre-bg: #131416;
+    --cofre-surface: #1B1C1F;
+    --cofre-fill: #282A2E;
+    --cofre-border: #2E3035;
+    --cofre-text: #ECEDEF;
+    --cofre-text-muted: #9DA1A9;
+    --cofre-accent: #7F95F5;
+    --cofre-accent-rgb: 127, 149, 245;
+    --cofre-on-accent: #10131F;
+    --cofre-reference: #62666F;
+    --cofre-good: #4CC38A;
+    --cofre-warn: #E0A83B;
+    --cofre-bad: #F0786C;
+    --cofre-bad-rgb: 240, 120, 108;
+    --cofre-on-bad: #1F0F0D;
+  }
 }
 
-ion-content {
-  --background: var(--cofre-bg);
+/* A paleta escura do Ionic usa :root.md/:root.ios; html.md iguala a especificidade. */
+:root, :root.md, :root.ios {
+  --ion-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ion-background-color: var(--cofre-bg);
+  --ion-text-color: var(--cofre-text);
+  --ion-border-color: var(--cofre-border);
+  --ion-toolbar-background: var(--cofre-bg);
+  --ion-toolbar-border-color: var(--cofre-border);
+  --ion-tab-bar-background: var(--cofre-surface);
+  --ion-tab-bar-border-color: var(--cofre-border);
+  --ion-tab-bar-color: var(--cofre-text-muted);
+  --ion-tab-bar-color-selected: var(--cofre-accent);
+  --ion-item-background: transparent;
+
+  --ion-color-primary: var(--cofre-accent);
+  --ion-color-primary-rgb: var(--cofre-accent-rgb);
+  --ion-color-primary-contrast: var(--cofre-on-accent);
+  --ion-color-primary-shade: var(--cofre-accent);
+  --ion-color-primary-tint: var(--cofre-accent);
+  --ion-color-danger: var(--cofre-bad);
+  --ion-color-danger-rgb: var(--cofre-bad-rgb);
+  --ion-color-danger-contrast: var(--cofre-on-bad);
+  --ion-color-danger-shade: var(--cofre-bad);
+  --ion-color-danger-tint: var(--cofre-bad);
 }
 
-ion-toolbar {
-  --background: var(--cofre-surface);
-  --border-color: var(--cofre-border);
-}
+* { box-sizing: border-box; }
 
-ion-tab-bar {
-  --background: var(--cofre-bg);
-  --border-color: var(--cofre-border);
-  border-top: 1px solid var(--cofre-border);
-  padding-bottom: env(safe-area-inset-bottom);
-}
+ion-header { box-shadow: none; }
+ion-header.header-md { box-shadow: none; }
 
-ion-tab-button {
-  --color: var(--cofre-text-faint);
-  --color-selected: var(--cofre-accent);
-}
-
-ion-card {
-  --background: var(--cofre-surface);
-  margin: 0;
-  border-radius: var(--cofre-radius-lg);
-  border: 1px solid var(--cofre-border);
-  box-shadow: var(--cofre-shadow);
-}
-
-ion-item {
-  --background: transparent;
-  --border-color: var(--cofre-border);
-  --color: var(--cofre-text);
-  --padding-start: 0;
-  --inner-padding-end: 0;
-}
-
-ion-input {
-  --background: var(--cofre-surface-2);
-  --color: var(--cofre-text);
-  --placeholder-color: var(--cofre-text-subtle);
-  --padding-start: 16px !important;
-  --padding-end: 16px !important;
-  --padding-top: 12px !important;
-  --padding-bottom: 12px !important;
-  border-radius: var(--cofre-radius-md);
-  border: 1px solid var(--cofre-border);
-  margin-top: 4px;
-}
-
-ion-textarea {
-  --background: var(--cofre-surface-2);
-  --color: var(--cofre-text);
-  --placeholder-color: var(--cofre-text-subtle);
-  --padding-start: 16px;
-  --padding-end: 16px;
-  border-radius: var(--cofre-radius-md);
-  border: 1px solid var(--cofre-border);
-  margin-top: 4px;
-}
-
-/* Só rótulos de campo de formulário. Um seletor global atingia também as abas e os
-   segmentos, anulando o estilo próprio deles (cor do selecionado, caixa, tamanho). */
-.campo-wrap > ion-label {
-  color: var(--cofre-text-muted) !important;
-  font-size: var(--cofre-fs-xs) !important;
-  font-weight: 500 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 4px;
-}
-
-ion-select {
-  --background: var(--cofre-surface-2);
-  --color: var(--cofre-text);
-  --placeholder-color: var(--cofre-text-subtle);
-  border-radius: var(--cofre-radius-md);
-  border: 1px solid var(--cofre-border);
-  padding: 12px 16px;
-  margin-top: 4px;
-}
-
-ion-fab-button {
-  --background: linear-gradient(135deg, var(--cofre-accent), var(--cofre-accent-2));
-  --box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+ion-title {
+  font-size: var(--cofre-fs-lg);
+  font-weight: 600;
 }
 
 ion-button {
-  --border-radius: var(--cofre-radius-md);
+  --border-radius: var(--cofre-radius-sm);
+  --box-shadow: none;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-ion-title {
-  font-weight: 700;
-  letter-spacing: -0.02em;
+ion-segment { --background: var(--cofre-fill); }
+ion-segment-button {
+  --color: var(--cofre-text-muted);
+  --color-checked: var(--cofre-text);
+  letter-spacing: 0;
+  text-transform: none;
+  min-width: 0;
+  --indicator-color: var(--cofre-surface);
+}
+/* Todos os segmentos usam mode="ios": pílula em vez de sublinhado */
+
+/* O ano atual no seletor do cabeçalho */
+.ano-atual .action-sheet-button-inner {
+  color: var(--cofre-accent);
+  font-weight: 600;
 }
 
 /* ── Padrões compartilhados ──────────────────────────────── */
 
-/* Rótulo de seção (eyebrow) — o mesmo em todas as telas e modais. */
-.secao-titulo,
-.campo-titulo {
-  font-size: var(--cofre-fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--cofre-text-muted);
-  margin: 0 0 12px;
+.pagina {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 8px 20px 40px;
 }
 
-/* ── Scroll customizado ──────────────────────────────────── */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--cofre-border-hover); border-radius: 2px; }
+.secao-titulo {
+  margin: 0 0 8px;
+  font-size: var(--cofre-fs-lg);
+  font-weight: 600;
+  color: var(--cofre-text);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cofre-fs-sm);
+  line-height: 1.5;
+  color: var(--cofre-text-muted);
+}
+
+/* Depois de .nota, que zera a margem */
+.secao { margin-top: 32px; }
+
+.erro-campo {
+  margin: 6px 0 0;
+  font-size: var(--cofre-fs-sm);
+  color: var(--cofre-bad);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista > li { border-bottom: 1px solid var(--cofre-border); }
+.lista > li:last-child { border-bottom: 0; }
+
+/* Linha "rótulo … campo" usada em lançamentos e planejamento */
+.linha-campo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 0;
+  font-size: var(--cofre-fs-md);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cofre-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.tabela th, .tabela td {
+  padding: 10px 0 10px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--cofre-border);
+}
+.tabela th:first-child, .tabela td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.tabela thead th {
+  font-size: var(--cofre-fs-xs);
+  font-weight: 500;
+  color: var(--cofre-text-muted);
+  vertical-align: bottom;
+}
+.tabela tbody th { font-weight: 400; }
+.tabela .total th, .tabela .total td { font-weight: 600; }
+
+.bom { color: var(--cofre-good); }
+.aviso { color: var(--cofre-warn); }
+.ruim { color: var(--cofre-bad); }
+.neutro { color: var(--cofre-text-muted); }

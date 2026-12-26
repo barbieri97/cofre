@@ -20,25 +20,11 @@ import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import '@ionic/vue/css/palettes/dark.always.css'; */
-/* @import '@ionic/vue/css/palettes/dark.class.css'; */
+/* Componentes do Ionic seguem o tema do sistema */
 import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
-
-import { migrarSchema } from './services/storageService';
-
-/* Normaliza os dados no localStorage antes que qualquer componente os leia —
-   usePatrimonio faz a carga inicial no primeiro uso do composable. */
-migrarSchema();
 
 const app = createApp(App)
   .use(IonicVue)

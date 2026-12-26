@@ -12,8 +12,8 @@ npx vue-tsc --noEmit             # typecheck isolado, sem gerar build
 
 npm run test:unit                # vitest em modo WATCH — trava o terminal
 npx vitest run                   # execução única (use este em automação)
-npx vitest run tests/unit/runway.spec.ts        # um arquivo
-npx vitest run -t "calcularFolego"              # por nome de teste
+npx vitest run tests/unit/comparativo.spec.ts   # um arquivo
+npx vitest run -t "copiarAno"                   # por nome de teste
 ```
 
 Android (requer Java 17 + Android SDK):
@@ -46,110 +46,73 @@ Ao taguear a partir de um commit já verde em `main`, o código já passou pela 
 
 ## Arquitetura
 
-App Vue 3 + Ionic empacotado com Capacitor. Sem banco: tudo em `localStorage`.
+App Vue 3 + Ionic empacotado com Capacitor. Sem servidor: tudo em `localStorage`.
 
-O propósito define o modelo de dados: os dados são **mensais** — não existem transações
-individuais. `RegistroMensal` (`{mes, ano, ganhos, gastos}`) é o que alimenta patrimônio,
-fôlego e análises, e é **sempre derivado de lançamentos por categoria** (`origem: 'categorias'`):
+O app reproduz uma planilha de orçamento anual: cada ano tem categorias de receita e despesa,
+com um valor previsto para o ano e o realizado de cada mês. **Não existem transações
+individuais**, só o total de cada categoria no mês.
 
-- `Categoria` (`receita` | `despesa` | `transferencia`, `grupo` opcional, `ativa`, `ordem`).
-  Única por (nome, tipo). Com dados, é arquivada, nunca apagada; arquivada some de lançamentos
-  novos mas continua nos meses/anos em que tem dados (`src/domain/categorias.ts`).
-- `LancamentoMensal` — o total de uma categoria no mês, único por (categoria, ano, mês). Salvo
-  em lote por mês: vazio = sem lançamento, zero = zero lançado (`src/domain/lancamentos.ts`).
-  Salvar o mês **reescreve o `RegistroMensal`** com `origem: 'categorias'`: ganhos = Σ receitas,
-  gastos = Σ despesas. Transferências (aportes) não entram em gastos — continuam no patrimônio.
-- Duas categorias **"Outros"** (receita e despesa, ids `outros-receita`/`outros-despesa`) existem
-  desde a instalação. O formulário de total da aba Registros é um **lançamento rápido**: grava
-  ganhos e gastos nelas. Um mês com lançamento em qualquer outra categoria é "detalhado" e se
-  edita só no Lançamento do mês.
-- `Orcamento` — anual por (categoria, ano), com `meses[12]` materializado a cada save pelas
-  regras `uniforme` | `meses` | `manual`, calculadas em centavos para a soma bater exata
-  (`src/domain/orcamento.ts`, que também monta a visão anual e as cores de desvio).
+```ts
+Categoria     { id, nome, tipo: 'receita' | 'despesa' }     // única por (nome, tipo), vale em todos os anos
+Linha         { categoriaId, previsto, realizado: (number | null)[12] }
+AnoOrcamento  { ano, linhas: Linha[] }                      // a ordem das linhas é a da tela
+Dados         { versao: 1, alerta, categorias, anos }
+```
+
+- **Todo valor é inteiro em centavos.** Só `src/types/index.ts` converte de/para texto. Médias e
+  previsto/mês podem ser fracionários; arredonde apenas ao exibir.
+- `null` = não preenchido; `0` = zero lançado. A diferença importa no saldo (abaixo).
+- Categoria é identificada pelo id entre anos: é isso que torna os anos comparáveis. Renomear
+  vale para todos; remover vale só para o ano. Categoria que não está em ano nenhum é apagada.
 
 ### Três camadas
 
-1. **`src/services/storageService.ts`** — I/O do `localStorage`, migrações, backup/restore.
-   Sem cálculo.
-2. **`src/domain/*.ts`** — funções **puras** (fôlego, objetivos, lacunas). É onde lógica nova
-   deve entrar: são testáveis diretamente, sem tocar no singleton do composable.
-3. **`src/composables/usePatrimonio.ts`** — o cérebro reativo. Um **singleton em escopo de
-   módulo** (`registros`, `config`, `objetivos`, `filtroAtivo` vivem fora da função) para que
-   todas as páginas e o `FiltroPeriodoPanel` compartilhem o mesmo estado.
+1. **`src/services/`** — `storageService.ts` (localStorage, validação, formato do backup) e
+   `backupService.ts` (entrega do arquivo). Sem cálculo.
+2. **`src/domain/*.ts`** — funções **puras**; é onde lógica nova deve entrar. `orcamento.ts`
+   (totais e status), `saldo.ts`, `comparativo.ts`, `planejamento.ts` (criar/copiar ano e editar;
+   devolve dados novos, nunca altera os recebidos).
+3. **`src/composables/useOrcamento.ts`** — singleton em escopo de módulo com os dados, o ano e o
+   mês selecionados. Toda ação passa por `aplicar()`, que grava na hora. Lê o `localStorage` uma
+   única vez, no import: prefira testar em `src/domain/`.
 
-O singleton tem duas consequências práticas:
+### Regras que vêm da planilha
 
-- Ele lê o `localStorage` **uma única vez**, na primeira chamada, guardada por um flag
-  `inicializado`. Testes que precisam de dados semeados têm de gravar no `localStorage`
-  **antes** de importar o módulo — daí o `import()` dinâmico dentro de `beforeAll` em
-  `tests/unit/pontosGrafico.spec.ts`.
-- Cada arquivo de teste carrega o módulo uma vez só, então não dá para isolar cenários entre
-  eles. Prefira testar em `src/domain/`.
+- Status de despesa: Sem limite previsto · OK · Atenção (≥ `alerta`) · Limite atingido · Estourou.
+  De receita: Em andamento · Meta atingida.
+- Saldo realizado de um mês existe se **algum campo** foi preenchido, mesmo com zero.
+- A média mensal divide pelos meses com **receita + despesa > 0** — critério diferente do saldo,
+  e é assim mesmo na planilha.
+- Comparar com N anos = ano selecionado × (Σ totais ÷ Σ meses com lançamento) dos N anos
+  imediatamente anteriores. Só habilita se todos os N tiverem lançamentos.
+- Desvio deliberado: a variação % divide pelo **módulo** da base, para que melhorar um saldo
+  negativo não apareça como queda.
 
-> Já existiu aqui um bug de um `watch` colocado atrás de um segundo `if (!inicializado)` na
-> mesma função que já havia setado o flag para `true` — ele nunca era registrado. Evite lógica
-> guardada por esse flag; use funções puras derivadas do estado.
+### Persistência
 
-### Persistência e migrações
+Chave única `cofre_dados`. `validarDados()` confere a estrutura inteira ao carregar e ao
+restaurar um backup. Conteúdo ilegível é copiado para `cofre_dados_ilegivel` e avisado, para a
+próxima gravação não o destruir. Dados e backups da versão 1.x não são lidos. Ao mudar o formato,
+suba `versao` e converta a anterior em `validarDados`.
 
-Chaves: `cofre_registros`, `cofre_config`, `cofre_objetivos`, `cofre_categorias`,
-`cofre_lancamentos`, `cofre_orcamentos`, `cofre_schema_version`.
-
-`migrarSchema()` roda **uma vez em `src/main.ts`, antes do mount**. Os getters são leitura
-pura e nunca gravam. Para mudar o formato dos dados:
-
-1. Suba `SCHEMA_VERSION` em `storageService.ts`.
-2. Adicione uma função `migrarNparaN+1` e encadeie-a em `migrarSchema()`.
-3. Garanta idempotência — há teste para isso em `tests/unit/migracao.spec.ts`.
-
-A v3 → v4 converte cada total manual em lançamentos nas categorias "Outros", copiando os valores
-sem arredondar e fundindo meses duplicados — o patrimônio não muda. Na Visão anual, uma linha sem
-orçamento no ano não é colorida, para o histórico migrado não aparecer todo como desvio.
-
-`importarBackup()` grava o payload cru, marca a versão declarada no arquivo e chama
-`migrarSchema()`, de modo que backups antigos são convertidos ao restaurar.
-
-### Datas
-
-Datas de objetivo são gravadas **ao meio-dia UTC** e lidas com getters **UTC**
-(`mesAnoDe` em `src/domain/objetivos.ts`, `paraISO`/`paraInputDate` em `ObjetivoModal.vue`).
-Ler com getters locais desloca uma data de meia-noite UTC para o dia anterior em fusos a
-oeste — e numa virada de mês isso muda o mês exibido. Mantenha o par UTC de ponta a ponta.
-
-Como os dados são mensais, a UI fala em **meses**, nunca em dias: "levou 8 meses",
-"concluído em Mar/25". Dias sugeririam uma precisão que não existe.
-
-### Conclusão de objetivos
-
-Não é observada em tempo real: é **derivada** da série `patrimonioAcumulado`, procurando o
-primeiro mês (a partir de `dataInicio`) em que o patrimônio alcançou o alvo. Isso vale
-retroativamente para objetivos criados sobre histórico antigo. Uma `dataConclusao` gravada é
-uma sobrescrita manual e sempre vence.
+No Android o WebView não baixa links `blob:`; o backup é gravado no cache e aberto na folha de
+compartilhamento (`@capacitor/filesystem` + `@capacitor/share`).
 
 ### Navegação
 
-Cinco abas (`src/views/TabsPage.vue`): Início · Registros · Análise · Orçamento · Objetivos.
-**Configurações fica fora da tab bar** — só pela engrenagem no header da Home; Categorias
-(`/tabs/configuracoes/categorias`) é aberta a partir dela. Orçamento tem os segmentos Visão
-anual e Planejamento; `/tabs/orcamento/lancamento/:ano/:mes` é o Lançamento do mês, aberto pelo
-cabeçalho da matriz, pela aba Registros e por um mês com `origem: 'categorias'`.
-`/tabs/graficos`, `/tabs/estatisticas` e `/tabs/metas` são redirects das rotas da v1.
-
-O filtro de período é global (no composable) e vale para Home e Análise › Período.
-Análise › Histórico e a aba Registros usam sempre o histórico inteiro — isso é intencional.
+Quatro abas (`src/views/TabsPage.vue`): Orçamento · Lançar · Saldo · Comparar. O ano é global e se
+troca no `CabecalhoAno.vue`. Planejar e o detalhe da categoria são subpáginas de Orçamento;
+Ajustes abre pela engrenagem. O `NovoAnoModal` tem uma só instância, em `TabsPage`.
 
 ### Convenções
 
 - Código, comentários e UI em **português**. Mensagens de commit em português sem acentos.
-- Tema escuro fixo. Cor, tamanho de fonte e raio vêm **sempre** de `var(--cofre-*)`, definidos
-  em `src/theme/variables.css` — não escreva hex/rgba/rem soltos em `<style>`. Roxo
-  (`--cofre-accent`, também `--ion-color-primary`) é a cor de ação e seleção; verde, vermelho e
-  ouro são **só** semânticos (receita, despesa, poupança). Toda cor tem tintas
-  `-subtle`/`-muted`/`-border` (5/12/25%). Exceção: `GraficoCanvas.vue` precisa de valores
-  literais no JS do Chart.js — mantenha-os iguais aos tokens.
-- Padrões compartilhados: `.secao-titulo`/`.campo-titulo` são globais (não redefina por tela);
-  estados vazios usam `EstadoVazio.vue` (`compacto` para o card dentro da página), com um único
-  `ion-button color="primary"`.
-- Views e componentes carregam IDs estáveis (`#btn-add-fab`, `#btn-salvar-objetivo`,
-  `#input-objetivo-valor`…) pensados para e2e. Mantenha-os ao mexer no markup.
+- Tema claro e escuro conforme o sistema. Cor, fonte e raio vêm de `var(--cofre-*)`, em
+  `src/theme/variables.css`. Os gráficos leem os mesmos tokens via `getComputedStyle`.
+- Azul (`--cofre-accent`) é ação, seleção e "este ano/realizado"; cinza (`--cofre-reference`) é
+  previsto e anos anteriores. Verde, âmbar e vermelho são só situação, sempre com texto junto.
+- Sem fontes ou recursos remotos: o app funciona offline.
+- `CampoValor.vue` é o campo de dinheiro; `ion-segment` usa `mode="ios"`.
+- Mantenha os ids estáveis (`#btn-planejar`, `#input-ano`…) ao mexer no markup.
 - `tests/e2e/` ainda é o boilerplate do starter Ionic e não roda no CI.
+- Nunca coloque dados financeiros reais no repositório; os testes usam `tests/unit/fabrica.ts`.

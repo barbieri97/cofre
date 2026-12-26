@@ -3,53 +3,27 @@
     <ion-tabs>
       <ion-router-outlet />
       <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="home" href="/tabs/home">
-          <ion-icon :icon="homeOutline" />
-          <ion-label>Início</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="registros" href="/tabs/registros">
-          <ion-icon :icon="listOutline" />
-          <ion-label>Registros</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="analise" href="/tabs/analise">
-          <ion-icon :icon="analyticsOutline" />
-          <ion-label>Análise</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="orcamento" href="/tabs/orcamento">
-          <ion-icon :icon="pieChartOutline" />
-          <ion-label>Orçamento</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="objetivos" href="/tabs/objetivos">
-          <ion-icon :icon="flagOutline" />
-          <ion-label>Objetivos</ion-label>
+        <ion-tab-button v-for="a in ABAS" :key="a.id" :tab="a.id" :href="`/tabs/${a.id}`">
+          <ion-icon :icon="a.icone" aria-hidden="true" />
+          <ion-label>{{ a.nome }}</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
+    <NovoAnoModal />
   </ion-page>
 </template>
 
 <script setup lang="ts">
 import {
-  IonPage, IonTabs, IonTabBar, IonTabButton,
-  IonIcon, IonLabel, IonRouterOutlet
+  IonIcon, IonLabel, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs,
 } from '@ionic/vue';
-import {
-  homeOutline, listOutline, analyticsOutline, pieChartOutline, flagOutline,
-} from 'ionicons/icons';
-</script>
+import { createOutline, gitCompareOutline, listOutline, trendingUpOutline } from 'ionicons/icons';
+import NovoAnoModal from '../components/NovoAnoModal.vue';
 
-<style scoped>
-/* Cores da tab bar vêm do tema global (theme/variables.css). */
-ion-tab-button {
-  font-size: var(--cofre-fs-3xs);
-  font-weight: 600;
-}
-ion-tab-button ion-icon {
-  font-size: var(--cofre-fs-xl);
-  margin-bottom: 2px;
-}
-</style>
+const ABAS = [
+  { id: 'orcamento', nome: 'Orçamento', icone: listOutline },
+  { id: 'lancar', nome: 'Lançar', icone: createOutline },
+  { id: 'saldo', nome: 'Saldo', icone: trendingUpOutline },
+  { id: 'comparar', nome: 'Comparar', icone: gitCompareOutline },
+];
+</script>
