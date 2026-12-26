@@ -2,67 +2,25 @@ import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
 
 const routes: Array<RouteRecordRaw> = [
-  {
-    path: '/',
-    redirect: '/tabs/home'
-  },
+  { path: '/', redirect: '/tabs/orcamento' },
   {
     path: '/tabs/',
     component: () => import('../views/TabsPage.vue'),
     children: [
-      { path: '', redirect: '/tabs/home' },
-      {
-        path: 'home',
-        name: 'Home',
-        component: () => import('../views/HomePage.vue'),
-      },
-      {
-        path: 'registros',
-        name: 'Registros',
-        component: () => import('../views/RegistrosPage.vue'),
-      },
-      {
-        path: 'analise',
-        name: 'Analise',
-        component: () => import('../views/AnalisePage.vue'),
-      },
-      {
-        path: 'objetivos',
-        name: 'Objetivos',
-        component: () => import('../views/ObjetivosPage.vue'),
-      },
-      {
-        path: 'orcamento',
-        name: 'Orcamento',
-        component: () => import('../views/OrcamentoPage.vue'),
-      },
-      {
-        path: 'orcamento/lancamento/:ano/:mes',
-        name: 'LancamentoMes',
-        component: () => import('../views/LancamentoMesPage.vue'),
-      },
-      {
-        path: 'configuracoes',
-        name: 'Configuracoes',
-        component: () => import('../views/ConfigPage.vue'),
-      },
-      {
-        path: 'configuracoes/categorias',
-        name: 'Categorias',
-        component: () => import('../views/CategoriasPage.vue'),
-      },
-      // Rotas da v1: Gráficos e Stats viraram Análise, Metas virou Objetivos.
-      // Mantidas como redirect por causa de deep links já existentes.
-      { path: 'graficos', redirect: '/tabs/analise' },
-      { path: 'estatisticas', redirect: '/tabs/analise' },
-      { path: 'metas', redirect: '/tabs/objetivos' },
-    ]
-  }
+      { path: '', redirect: '/tabs/orcamento' },
+      { path: 'orcamento', component: () => import('../views/OrcamentoPage.vue') },
+      { path: 'orcamento/planejar', component: () => import('../views/PlanejarPage.vue') },
+      { path: 'orcamento/categoria/:id', component: () => import('../views/CategoriaPage.vue') },
+      { path: 'lancar', component: () => import('../views/LancarPage.vue') },
+      { path: 'saldo', component: () => import('../views/SaldoPage.vue') },
+      { path: 'comparar', component: () => import('../views/CompararPage.vue') },
+      { path: 'ajustes', component: () => import('../views/AjustesPage.vue') },
+    ],
+  },
+  { path: '/:resto(.*)*', redirect: '/tabs/orcamento' },
 ];
 
-const router = createRouter({
+export default createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
 });
-
-export default router;

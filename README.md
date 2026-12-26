@@ -2,7 +2,7 @@
 
 # 🔒 Cofre
 
-**Acompanhe a evolução do seu patrimônio com dois números por mês.**
+**Seu orçamento anual, por categoria, sem planilha.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/barbieri97/cofre/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/barbieri97/cofre/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/barbieri97/cofre?style=flat-square&color=10B981)](https://github.com/barbieri97/cofre/releases/latest)
@@ -23,35 +23,20 @@
 
 ## A ideia
 
-A maioria dos apps de finanças pede que você categorize cada café. O Cofre pede duas coisas
-por mês: **quanto entrou** e **quanto saiu**. Só isso.
-
-Em troca, ele mostra a curva do seu patrimônio ao longo dos anos, quanto tempo você
-aguentaria sem nenhuma receita nova, e quando você chega nos seus objetivos no ritmo atual.
-
-Um registro por mês, dois campos. Menos de trinta segundos.
+Você define quanto espera receber e gastar no ano em cada categoria. Uma vez por mês, lança o
+total de cada uma. O Cofre mostra quanto já foi, quanto resta e como o ano se compara aos
+anteriores.
 
 ## O que ele faz
 
-**📈 Evolução do patrimônio** — a curva desde o seu ponto de partida, por mês ou agregada por
-ano para comparar anos inteiros entre si.
-
-**🛡️ Fôlego** — quantos meses o seu patrimônio cobre, mantendo o padrão de gastos, se nenhuma
-receita nova entrar. A média pode considerar os últimos 3, 6, 12 meses ou todo o histórico, e
-o app mostra uma faixa conforme seus gastos variam.
-
-**🎯 Objetivos rastreáveis** — quantos quiser, com prazo opcional e estimativa de chegada
-baseada no seu crescimento real. Nada é apagado ao concluir: o histórico fica, e tudo continua
-editável. Objetivos já atingidos no passado são detectados sozinhos.
-
-**📊 Análise** — receita × despesa, taxa de poupança, crescimento patrimonial, médias dos
-últimos 12 meses, recordes históricos e tabela detalhada.
-
-**⚠️ Meses faltantes** — como cada mês é um registro único, um mês esquecido não deixa buraco
-visível: ele apenas distorce as médias em silêncio. O app avisa.
-
-**💾 Backup em JSON** — exporte e importe quando quiser. Backups de versões antigas são
-migrados automaticamente na importação.
+- **Orçamento**: previsto, realizado, restante e situação de cada categoria de receita e despesa.
+- **Planejamento**: categorias livres e valor anual editável a qualquer momento.
+- **Lançamento mensal**: um campo por categoria.
+- **Saldo**: previsto × realizado, mês a mês e acumulado.
+- **Comparação**: o ano contra o anterior ou contra a média dos últimos 2, 5 ou 10 anos.
+- **Novos anos**: em branco ou copiados de outro, com aumento ou redução percentual separados
+  para receitas e despesas.
+- **Backup em JSON**: exporte e restaure quando quiser.
 
 ## Privacidade
 
@@ -66,9 +51,7 @@ instale. O Android vai pedir permissão para instalar de fonte desconhecida, já
 está na Play Store.
 
 > [!IMPORTANT]
-> Ao atualizar da **1.0.x para a 1.1.0**, os dados são migrados para um formato novo e a
-> versão antiga não os lê mais. Exporte um backup antes, por precaução — ele continua
-> restaurável na versão nova.
+> Esta versão não lê os dados nem os backups das versões 1.x.
 
 ## Desenvolvimento
 
@@ -94,11 +77,11 @@ cd android && ./gradlew assembleRelease
 
 | Caminho | O que é |
 |---|---|
-| `src/domain/` | Regras de negócio como funções puras — fôlego, objetivos, lacunas |
-| `src/composables/usePatrimonio.ts` | Estado reativo global e todos os agregados |
-| `src/services/storageService.ts` | `localStorage`, migrações de schema e backup |
-| `src/views/` | As quatro abas + Configurações |
-| `src/components/` | Gráfico, modais e cards reutilizáveis |
+| `src/domain/` | Regras do orçamento como funções puras |
+| `src/composables/useOrcamento.ts` | Estado global e ações |
+| `src/services/` | `localStorage` e backup |
+| `src/views/` | As quatro abas, Planejar, Categoria e Ajustes |
+| `src/components/` | Campos, gráfico, tabela e modal |
 
 Detalhes de arquitetura e as armadilhas que valem conhecer estão em
 [`CLAUDE.md`](CLAUDE.md).
@@ -116,5 +99,5 @@ Vue 3 · Ionic 8 · Capacitor 8 · TypeScript · Chart.js · Vite · Vitest
 ---
 
 <div align="center">
-<sub>Feito para quem quer acompanhar o patrimônio sem virar contador.</sub>
+<sub>Feito para quem quer cuidar do orçamento sem virar contador.</sub>
 </div>
