@@ -1,0 +1,150 @@
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Tokens do app (src/theme/variables.css), tema claro. */
+:root {
+  color-scheme: light;
+  --fundo: #FAFAF8;
+  --linha: #E4E4E0;
+  --texto: #1B1C1F;
+  --texto-2: #62656C;
+  --azul: #3F5BD9;
+  --aviso: #8F5B00;
+  --margem: clamp(20px, 5vw, 88px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+main:focus { outline: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; border-radius: 4px; }
+h2, h3 { text-wrap: balance; }
+p, td { text-wrap: pretty; }
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 12px 16px;
+  background: var(--texto);
+  color: #fff;
+  translate: 0 -200%;
+}
+.pular:focus { translate: 0 0; }
+
+.botao {
+  display: inline-block;
+  padding: 15px 26px;
+  border-radius: 8px;
+  background: var(--azul);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.botao:hover { background: #324CC2; }
+.botao.claro { background: #fff; color: #2B43B4; }
+.botao.claro:hover { background: #E9EDFF; }
+
+/* ── Topo ── */
+.topo { display: flex; align-items: center; justify-content: space-between; padding: 20px var(--margem); }
+.marca { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.marca img { border-radius: 7px; }
+.topo nav { display: none; gap: 32px; }
+.topo nav a { padding: 8px 0; text-decoration: none; }
+.topo nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── Blocos ── */
+.bloco { padding: clamp(72px, 10vw, 136px) var(--margem); }
+.bloco + .bloco { padding-top: 0; }
+.bloco h2 {
+  max-width: 16em;
+  margin: 0;
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.apoio { max-width: 34em; margin: 20px 0 0; font-size: 1.25rem; color: var(--texto-2); }
+
+table { width: 100%; margin-top: 48px; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; }
+thead { display: none; }
+tbody tr { display: block; padding: 24px 0; border-top: 1px solid var(--linha); }
+tbody th { display: block; font-size: 1.25rem; font-weight: 650; }
+td { display: block; margin-top: 12px; }
+td::before { content: attr(data-rotulo); display: block; font-size: 0.875rem; font-weight: 650; }
+.antes { color: var(--texto-2); }
+
+.passos { display: grid; gap: 40px; margin: 48px 0 0; padding: 0; list-style: none; counter-reset: passo; }
+.passos li { counter-increment: passo; padding-top: 20px; border-top: 2px solid var(--texto); }
+.passos li::before { content: counter(passo); font-size: 1.25rem; font-weight: 700; color: var(--azul); }
+.passos h3 { margin: 8px 0 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
+.passos p { max-width: 26em; margin: 10px 0 0; color: var(--texto-2); }
+
+.perguntas { margin-top: 32px; }
+details { border-top: 1px solid var(--linha); }
+details:last-child { border-bottom: 1px solid var(--linha); }
+summary { padding: 18px 0; font-size: 1.1875rem; font-weight: 600; cursor: pointer; }
+summary:hover { color: var(--azul); }
+details p { max-width: 38em; margin: 0 0 24px; color: var(--texto-2); }
+
+.chamada { padding: clamp(80px, 11vw, 152px) var(--margem); background: var(--azul); color: #fff; }
+.chamada h2 {
+  max-width: 11em;
+  margin: 0 0 36px;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+.chamada p { margin: 16px 0 0; }
+.chamada :focus-visible { outline-color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; gap: 16px 32px; padding: 40px var(--margem); font-size: 0.9375rem; }
+
+@media (min-width: 768px) {
+  thead { display: table-header-group; }
+  thead th { padding: 0 32px 12px 0; font-size: 0.9375rem; font-weight: 500; color: var(--texto-2); }
+  tbody tr { display: table-row; }
+  tbody th, td { display: table-cell; margin: 0; padding: 24px 32px 24px 0; border-top: 1px solid var(--linha); }
+  tbody th { width: 26%; }
+  td { width: 37%; }
+  td::before { content: none; }
+  .passos { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+}
+
+@media (min-width: 1024px) {
+  .topo { position: absolute; inset: 0 0 auto; z-index: 2; padding-block: 28px; }
+  .topo nav { display: flex; color: #fff; }
+  .topo nav :focus-visible { outline-color: #fff; }
+  .duas { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
+  .duas .apoio, .duas .perguntas { margin-top: 0; }
+}
